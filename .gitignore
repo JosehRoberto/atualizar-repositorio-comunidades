@@ -25,3 +25,5 @@ bot/history/
 
 # Logs
 *.log
+
+docs/resultado-journalctl.log

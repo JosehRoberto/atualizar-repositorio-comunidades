@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-02
+
+### Adicionado — Script de captura de logs (`scripts/capture-journalctl.sh`)
+
+- **Adicionado:** `scripts/capture-journalctl.sh` (adaptado do `agendatipara-bot` para
+  `atualizar-repositorio-bot.service`), salvando logs em `docs/resultado-journalctl.log`.
+- **Alterado:** `.gitignore` — ignora `docs/resultado-journalctl.log`.
+
 ## [0.9.2] - 2026-12-02
 
 ### Adicionado — Observabilidade e logs estratégicos (`logger.info`)
