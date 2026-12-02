@@ -5,6 +5,19 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-02
+
+### Corrigido e Melhorado — Ajustes no `/comandos` e espaçamento no `/start`
+
+- **Corrigido:** `bot/handlers/manutencao.py` e `bot/handlers/publicacao.py` — substituído
+  `servico.status()` por `servico.alteracoes()` e contagem de `commits_pendentes()` com `len(...)`.
+- **Corrigido:** `bot/services/git_service.py` — `ultimos_commits()` agora lê `proc.stdout` antes
+  de `.splitlines()`.
+- **Melhorado:** `bot/handlers/commands.py` — espaçamento duplo (`\n\n`) entre comandos no `/start`
+  para melhor usabilidade no app móvel.
+- **Testes:** adicionado `test_git_service_ultimos_commits` em `bot/tests/test_manutencao.py`.
+  Suíte em **369**.
+
 ## [0.11.0] - 2026-12-02
 
 ### Adicionado — Menu `/comandos` de manutenção segura
@@ -611,6 +624,19 @@
   refatoração e **política de versionamento e tags** (`vX.Y[.Z]` anotada, `deploy validado: …`).
 - **Alterado:** `CHANGELOG.md` — confirmada a mesma estratégia de versões do `agendatipara-bot`
   (marcos `### vX.Y (DD/MM/AAAA)` sob `## [Unreleased]
+
+## [0.11.1] - 2026-12-02
+
+### Corrigido e Melhorado — Ajustes no `/comandos` e espaçamento no `/start`
+
+- **Corrigido:** `bot/handlers/manutencao.py` e `bot/handlers/publicacao.py` — substituído
+  `servico.status()` por `servico.alteracoes()` e contagem de `commits_pendentes()` com `len(...)`.
+- **Corrigido:** `bot/services/git_service.py` — `ultimos_commits()` agora lê `proc.stdout` antes
+  de `.splitlines()`.
+- **Melhorado:** `bot/handlers/commands.py` — espaçamento duplo (`\n\n`) entre comandos no `/start`
+  para melhor usabilidade no app móvel.
+- **Testes:** adicionado `test_git_service_ultimos_commits` em `bot/tests/test_manutencao.py`.
+  Suíte em **369**.
 
 ## [0.11.0] - 2026-12-02
 

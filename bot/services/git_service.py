@@ -256,8 +256,8 @@ class GitService:
     # ALTERADO [02/12/2026]: métodos seguros para o menu /comandos
     def ultimos_commits(self, limite: int = 5) -> list[str]:
         """Retorna os últimos `limite` commits em formato resumido (`--oneline`)."""
-        saida = self._git("log", f"-n{limite}", "--oneline")
-        return [linha for linha in saida.splitlines() if linha.strip()]
+        proc = self._git("log", f"-n{limite}", "--oneline")
+        return [linha for linha in (proc.stdout or "").splitlines() if linha.strip()]
 
     def descartar_alteracoes(self) -> None:
         """Descarta alterações não commitadas em arquivos rastreados (`git restore .`)."""

@@ -51,7 +51,7 @@ async def _diagnosticar_se_habilitado(erro: str, servico: GitService, operacao: 
     from bot.services import llm_assistente_service
 
     try:
-        status_git = "\n".join(servico.status())
+        status_git = "\n".join(servico.alteracoes())
     except GitError:
         status_git = ""
     contexto = f"{erro}\n\nStatus:\n{status_git}" if status_git else erro
@@ -93,8 +93,8 @@ async def callback_manutencao(update: Update, context: ContextTypes.DEFAULT_TYPE
     if data == CB_MNT_STATUS:
         async with escrita_service.lock_escrita():
             try:
-                itens = servico.status()
-                pendentes = servico.commits_pendentes()
+                itens = servico.alteracoes()
+                pendentes = len(servico.commits_pendentes())
             except GitError as erro:
                 diag = await _diagnosticar_se_habilitado(str(erro), servico, "status")
                 await query.message.reply_text(f"⚠️ Erro ao consultar status: {erro}{diag}")
@@ -127,7 +127,7 @@ async def callback_manutencao(update: Update, context: ContextTypes.DEFAULT_TYPE
 
     if data == CB_MNT_RESTORE:
         async with escrita_service.lock_escrita():
-            itens = servico.status()
+            itens = servico.alteracoes()
         if not itens:
             await query.message.reply_text("✅ Nenhuma alteração pendente para descartar.")
             return

@@ -26,7 +26,8 @@ COMANDOS_MENU = [
     ("cancelar", "↩️ Cancelar"),
 ]
 
-MENU = "📋 Menu principal:\n" + "\n".join(
+# ALTERADO [02/12/2026]: espaçamento duplo entre comandos no /start para melhor UX mobile
+MENU = "📋 Menu principal:\n\n" + "\n\n".join(
     f"/{comando} — {descricao}" for comando, descricao in COMANDOS_MENU if comando != "start"
 )
 

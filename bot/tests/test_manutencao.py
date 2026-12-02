@@ -70,3 +70,18 @@ async def test_mnt_restore_ok_cria_backup_antes_de_descartar(monkeypatch, tmp_pa
     assert backup_chamado == [True]
     fake_srv.descartar_alteracoes.assert_called_once()
     assert "Backup prévio" in upd.callback_query.message.reply_text.call_args[0][0]
+
+
+def test_git_service_ultimos_commits(monkeypatch, tmp_path):
+    srv = GitService(
+        repo_dir=tmp_path,
+        repo_url="https://gitlab.com/org/repo.git",
+        branch="master",
+        username="oauth2",
+        token="tok",
+        user_name="Bot",
+        user_email="bot@example.com",
+    )
+    proc = SimpleNamespace(stdout="abc1234 Primeiro\ndef5678 Segundo\n")
+    monkeypatch.setattr(srv, "_git", lambda *args: proc)
+    assert srv.ultimos_commits(2) == ["abc1234 Primeiro", "def5678 Segundo"]

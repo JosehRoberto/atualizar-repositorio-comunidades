@@ -311,7 +311,7 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
             if Config.llm_habilitada():
                 from bot.services import llm_assistente_service
 
-                status_git = "\n".join(servico.status())
+                status_git = "\n".join(servico.alteracoes())
                 contexto_erro = f"{erro_git}\n\nStatus:\n{status_git}" if status_git else str(erro_git)
                 diag = await llm_assistente_service.diagnosticar_erro_git(contexto_erro, "publicar")
                 if diag:
@@ -324,7 +324,7 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
             if Config.llm_habilitada():
                 from bot.services import llm_assistente_service
 
-                status_git = "\n".join(servico.status())
+                status_git = "\n".join(servico.alteracoes())
                 contexto_erro = f"{erro}\n\nStatus:\n{status_git}" if status_git else erro
                 diag = await llm_assistente_service.diagnosticar_erro_git(contexto_erro, "sincronizar")
                 if diag:
