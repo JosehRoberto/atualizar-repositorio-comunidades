@@ -390,6 +390,7 @@ def persistir(
     usuario_id: int,
     conversa,
     resumo: str,
+    detalhe: str | None = None,
 ) -> Path:
     """Backup → grava o README → registra no histórico (AGENTS.md §2)."""
     caminho = Path(caminho)
@@ -408,6 +409,7 @@ def persistir(
             antes=antes,
             depois=depois,
             backup_path=str(backup),
+            detalhe=detalhe,
         ),
     )
     return backup
@@ -829,6 +831,7 @@ async def editar_novo_nome(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     """Recebe o novo nome."""
     conversa = gerenciador.obter(update.effective_user.id)
     conversa.rascunho.nome = update.message.text.strip()
+    conversa.detalhe_edicao = "nome atualizado"
     proximo = gerenciador.proximo_estado(conversa)
     if proximo is EstadoConversa.EDITAR_LINKS:
         conversa.estado = proximo
@@ -917,8 +920,10 @@ async def editar_link_valor(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     link = Link(conversa.link_tipo, url)
     if conversa.link_indice is None:
         conversa.rascunho.links.append(link)
+        conversa.detalhe_edicao = f"{conversa.link_tipo} adicionado"
     else:
         conversa.rascunho.links[conversa.link_indice] = link
+        conversa.detalhe_edicao = f"{conversa.link_tipo} atualizado"
     conversa.link_indice = None
     conversa.link_tipo = None
     return await _enviar_menu_links(update, conversa)
@@ -974,6 +979,7 @@ async def editar_link_remocao_confirmar(update: Update, context: ContextTypes.DE
     if len(conversa.rascunho.links) == 1:
         await query.message.reply_text("⚠️ A comunidade precisa de ao menos 1 link.")
         return await _enviar_menu_links(update, conversa)
+    conversa.detalhe_edicao = f"{conversa.rascunho.links[indice].tipo} removido"
     del conversa.rascunho.links[indice]
     return await _enviar_menu_links(update, conversa)
 
@@ -1180,6 +1186,7 @@ async def remover_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYPE
             usuario_id=uid,
             conversa=conversa,
             resumo=resumo,
+            detalhe=conversa.detalhe_edicao,
         )
         # ALTERADO [02/12/2026]: observabilidade de escrita aplicada
         logger.info(
@@ -1309,6 +1316,7 @@ async def aprovacao(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Estad
             usuario_id=uid,
             conversa=conversa,
             resumo=resumo,
+            detalhe=conversa.detalhe_edicao,
         )
         # ALTERADO [02/12/2026]: observabilidade de escrita aplicada
         logger.info(

@@ -397,7 +397,7 @@ class TestMensagemCommitDinamica:
                 acao="nova", usuario_id=1, comunidade="IA Pará", secao="Inteligência Artificial"
             ),
         )
-        assert publicacao._montar_mensagem_commit(hist) == "Adicionada IA Pará em Inteligência Artificial"
+        assert publicacao._montar_mensagem_commit(hist) == "IA Pará: adicionada em Inteligência Artificial"
 
         historico_service.registrar(
             hist, historico_service.RegistroHistorico(acao="publicar", usuario_id=1, commit="abc")
@@ -405,9 +405,20 @@ class TestMensagemCommitDinamica:
         assert publicacao._montar_mensagem_commit(hist) == publicacao.MENSAGEM_COMMIT
 
         historico_service.registrar(
+            hist,
+            historico_service.RegistroHistorico(
+                acao="editar", usuario_id=1, comunidade="Norte4j", detalhe="WhatsApp atualizado"
+            ),
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Norte4j: WhatsApp atualizado"
+
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="publicar", usuario_id=1, commit="def")
+        )
+        historico_service.registrar(
             hist, historico_service.RegistroHistorico(acao="editar", usuario_id=1, comunidade="AWS\nCastanhal")
         )
-        assert publicacao._montar_mensagem_commit(hist) == "Editada AWS Castanhal"
+        assert publicacao._montar_mensagem_commit(hist) == "AWS Castanhal: editada"
 
     def test_multiplas_operacoes_pendentes(self, tmp_path):
         hist = tmp_path / "historico.jsonl"
@@ -418,3 +429,21 @@ class TestMensagemCommitDinamica:
             hist, historico_service.RegistroHistorico(acao="remover", usuario_id=1, comunidade="B")
         )
         assert publicacao._montar_mensagem_commit(hist) == "Atualiza comunidades via bot (2 alterações)"
+
+    def test_restaurar_como_marco_de_reinicio(self, tmp_path):
+        hist = tmp_path / "historico.jsonl"
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="editar", usuario_id=1, comunidade="Norte4j")
+        )
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="restaurar", usuario_id=1)
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Restaura README a partir de backup"
+
+        historico_service.registrar(
+            hist,
+            historico_service.RegistroHistorico(
+                acao="editar", usuario_id=1, comunidade="Norte4j", detalhe="WhatsApp atualizado"
+            ),
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Norte4j: WhatsApp atualizado"

@@ -125,6 +125,7 @@ class ConversaUsuario:
     candidatos: list[tuple[str, str, str]] = field(default_factory=list)
     link_indice: int | None = None
     link_tipo: str | None = None
+    detalhe_edicao: str | None = None
     backup_escolhido: str | None = None
     hash_base: str | None = None
     iniciada_em: datetime | None = None
@@ -146,6 +147,7 @@ class ConversaUsuario:
         self.candidatos = []
         self.link_indice = None
         self.link_tipo = None
+        self.detalhe_edicao = None
         self.backup_escolhido = None
         self.hash_base = None
         self.iniciada_em = None

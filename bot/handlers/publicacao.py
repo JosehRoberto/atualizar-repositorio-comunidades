@@ -94,10 +94,12 @@ def resolver_backup(backups: list[Path], escolha: str) -> Path | None:
     return None
 
 
-def texto_publicacao(alteracoes: list[str]) -> str:
+def texto_publicacao(alteracoes: list[str], mensagem_commit: str | None = None) -> str:
     """Mensagem de preview da publicação com as alterações pendentes."""
     linhas = ["⬆️ *Publicar alterações*", "Alterações pendentes:"]
     linhas += [f"• `{linha}`" for linha in alteracoes]
+    if mensagem_commit:
+        linhas.append(f"\n📝 Commit: `{mensagem_commit}`")
     linhas.append("\nConfirmar commit e push?")
     return "\n".join(linhas)
 
@@ -158,7 +160,9 @@ async def cmd_publicar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Es
         await update.message.reply_text("✅ Nada a publicar — o repositório está limpo.")
         return ConversationHandler.END
     await update.message.reply_text(
-        texto_publicacao(pendentes), parse_mode="Markdown", reply_markup=teclado_publicacao()
+        texto_publicacao(pendentes, _montar_mensagem_commit(_historico_path())),
+        parse_mode="Markdown",
+        reply_markup=teclado_publicacao(),
     )
     return EstadoConversa.PUBLICAR_CONFIRMACAO
 
@@ -175,7 +179,11 @@ def _montar_mensagem_commit(historico_path: Path) -> str:
     for reg in reversed(registros):
         if reg.acao in ("publicar", "publicar_mr"):
             break
-        if reg.acao in ("nova", "editar", "remover", "restaurar"):
+        if reg.acao == "restaurar":
+            if not pendentes:
+                pendentes.append(reg)
+            break
+        if reg.acao in ("nova", "editar", "remover"):
             pendentes.append(reg)
 
     if not pendentes:
@@ -185,12 +193,15 @@ def _montar_mensagem_commit(historico_path: Path) -> str:
         reg = pendentes[0]
         nome = (reg.comunidade or "").replace("\n", " ").replace("\r", " ").strip()
         secao = (reg.secao or "").replace("\n", " ").replace("\r", " ").strip()
+        detalhe = (getattr(reg, "detalhe", None) or "").replace("\n", " ").replace("\r", " ").strip()
+        if nome and detalhe:
+            return f"{nome}: {detalhe}"
         if reg.acao == "nova" and nome:
-            return f"Adicionada {nome} em {secao}" if secao else f"Adicionada {nome}"
+            return f"{nome}: adicionada em {secao}" if secao else f"{nome}: adicionada"
         if reg.acao == "editar" and nome:
-            return f"Editada {nome}"
+            return f"{nome}: editada"
         if reg.acao == "remover" and nome:
-            return f"Removida {nome}"
+            return f"{nome}: removida"
         if reg.acao == "restaurar":
             return "Restaura README a partir de backup"
         return MENSAGEM_COMMIT

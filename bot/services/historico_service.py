@@ -23,6 +23,7 @@ CAMPOS: tuple[str, ...] = (
     "depois",
     "backup_path",
     "commit",
+    "detalhe",
 )
 
 
@@ -43,6 +44,7 @@ class RegistroHistorico:
     usuario_id: int | None = None
     secao: str | None = None
     comunidade: str | None = None
+    detalhe: str | None = None
     antes: str | None = None
     depois: str | None = None
     backup_path: str | None = None

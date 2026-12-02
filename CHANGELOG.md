@@ -5,6 +5,32 @@
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-02
+
+### Adicionado — Preenchimento de `detalhe` no `menu.py` e marco de `restaurar`
+
+- **Adicionado:** `bot/handlers/state_manager.py` — campo `detalhe_edicao: str | None = None`
+  em `ConversaUsuario` (limpo em `reset()`).
+- **Alterado:** `bot/handlers/menu.py` — preenche `detalhe_edicao` ao alterar/adicionar/remover
+  links ou editar nome e repassa para `persistir()`.
+- **Alterado:** `bot/handlers/publicacao.py` — `_montar_mensagem_commit()` trata `restaurar` como
+  marco de reinício quando há edições posteriores.
+- **Testes:** +1 hermético em `bot/tests/test_publicacao.py` (`test_restaurar_como_marco_de_reinicio`).
+  Suíte em **349**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **349 passed**.
+
+## [0.9.4] - 2026-12-02
+
+### Adicionado — Prévia da mensagem de commit no `/publicar` e padrão `<Comunidade>: <Alteração>`
+
+- **Adicionado:** `bot/services/historico_service.py` — campo opcional `detalhe: str | None = None`
+  em `RegistroHistorico` (retrocompatível com `historico.jsonl`).
+- **Alterado:** `bot/handlers/menu.py` — `persistir()` aceita e registra `detalhe`.
+- **Alterado:** `bot/handlers/publicacao.py` — `cmd_publicar()` exibe `📝 Commit: \`...\`` na
+  confirmação antes dos botões; `_montar_mensagem_commit()` adota o padrão
+  `<Comunidade>: <Alteração>`.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **348 passed**.
+
 ## [0.9.3] - 2026-12-02
 
 ### Adicionado — Script de captura de logs (`scripts/capture-journalctl.sh`)
