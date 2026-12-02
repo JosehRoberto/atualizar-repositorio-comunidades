@@ -33,7 +33,10 @@ def main() -> None:
     if problemas:
         raise SystemExit("Configuração inválida: " + "; ".join(problemas))
 
+    logger = logging.getLogger(__name__)
+    logger.info("Iniciando bot...")
     application = create_application()
+    logger.info("Bot pronto! Iniciando polling...")
     application.run_polling()
 
 

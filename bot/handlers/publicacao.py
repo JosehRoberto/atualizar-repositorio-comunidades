@@ -250,6 +250,7 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
                 )
                 gerenciador.encerrar(uid)
                 url_mr = mr.get("web_url") or branch
+                logger.info("Publicacao: MR criado user=%s branch=%s url=%s", uid, branch, url_mr)
                 await query.message.reply_text(f"🔀 Merge Request criado: {url_mr}")
                 return ConversationHandler.END
 
@@ -269,6 +270,7 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
             historico_service.RegistroHistorico(acao="publicar", usuario_id=uid, commit=commit),
         )
     gerenciador.encerrar(uid)
+    logger.info("Publicacao: push concluído user=%s commit=%s", uid, commit[:8] if commit else "-")
     if commit:
         await query.message.reply_text(f"✅ Publicado. Commit `{commit[:8]}`.", parse_mode="Markdown")
     else:

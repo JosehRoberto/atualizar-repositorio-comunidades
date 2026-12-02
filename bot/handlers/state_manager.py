@@ -11,6 +11,7 @@ comentário ``# ALTERADO [data]: ...``.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -150,6 +151,10 @@ class ConversaUsuario:
         self.iniciada_em = None
 
 
+# ALTERADO [02/12/2026]: observabilidade de início/fim de conversa
+logger = logging.getLogger(__name__)
+
+
 class GerenciadorEstado:
     """Guarda uma `ConversaUsuario` por usuário e calcula a ordem dos estados."""
 
@@ -172,11 +177,15 @@ class GerenciadorEstado:
         conversa.rascunho = rascunho
         conversa.iniciada_em = datetime.now()
         conversa.estado = ORDEM_POR_ACAO[acao][0]
+        logger.info("StateManager: iniciar user=%s acao=%s", user_id, acao.value)
         return conversa
 
     def encerrar(self, user_id: int) -> None:
         """Encerra a conversa, voltando ao estado ocioso."""
-        self.obter(user_id).reset()
+        conversa = self.obter(user_id)
+        if conversa.ativa():
+            logger.info("StateManager: encerrar user=%s estado=%s", user_id, conversa.estado.value)
+        conversa.reset()
 
     def proximo_estado(self, conversa: ConversaUsuario) -> EstadoConversa | None:
         """Próximo estado na ordem da ação; ``None`` quando o fluxo termina.

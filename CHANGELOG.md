@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-02
+
+### Adicionado — Observabilidade e logs estratégicos (`logger.info`)
+
+- **Adicionado:** logs estratégicos (`logger.info`) em `bot/main.py` (boot/polling),
+  `bot/handlers/state_manager.py` (início/fim de conversa), `bot/handlers/menu.py` (alteração
+  aplicada) e `bot/handlers/publicacao.py` (push/MR concluído), seguindo o padrão do
+  `agendatipara-bot` e sem exposição de tokens.
+- **Testes:** +1 hermético em `bot/tests/test_state_manager.py` (`caplog`). Suíte em **348**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **348 passed**.
+
 ## [0.9.1] - 2026-12-02
 
 ### Adicionado — Mensagem de commit dinâmica no `/publicar`

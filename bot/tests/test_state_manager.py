@@ -223,3 +223,17 @@ class TestLinksEstados:
         conv = gerenciador.iniciar(1, Acao.EDITAR)
         conv.estado = EstadoConversa.LINK_REMOCAO_CONFIRMACAO
         assert gerenciador.proximo_estado(conv) is EstadoConversa.EDITAR_LINKS
+
+
+class TestObservabilidadeStateManager:
+    def test_iniciar_e_encerrar_registram_logs(self, caplog):
+        import logging
+
+        ger = GerenciadorEstado()
+        with caplog.at_level(logging.INFO):
+            ger.iniciar(42, Acao.NOVA)
+            ger.encerrar(42)
+
+        mensagens = [r.getMessage() for r in caplog.records]
+        assert any("StateManager: iniciar user=42 acao=nova" in m for m in mensagens)
+        assert any("StateManager: encerrar user=42 estado=nova_nome" in m for m in mensagens)

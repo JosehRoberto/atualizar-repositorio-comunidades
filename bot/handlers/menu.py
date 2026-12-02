@@ -1181,6 +1181,13 @@ async def remover_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYPE
             conversa=conversa,
             resumo=resumo,
         )
+        # ALTERADO [02/12/2026]: observabilidade de escrita aplicada
+        logger.info(
+            "Menu: alteração aplicada user=%s acao=%s secao=%s",
+            uid,
+            conversa.acao.value if conversa.acao else "-",
+            conversa.secao_alvo or "-",
+        )
     gerenciador.encerrar(uid)
     await query.message.reply_text(resumo, parse_mode="Markdown")
     return ConversationHandler.END
@@ -1302,6 +1309,13 @@ async def aprovacao(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Estad
             usuario_id=uid,
             conversa=conversa,
             resumo=resumo,
+        )
+        # ALTERADO [02/12/2026]: observabilidade de escrita aplicada
+        logger.info(
+            "Menu: alteração aplicada user=%s acao=%s secao=%s",
+            uid,
+            conversa.acao.value if conversa.acao else "-",
+            conversa.secao_alvo or "-",
         )
     gerenciador.encerrar(uid)
     await query.message.reply_text(resumo, parse_mode="Markdown")
