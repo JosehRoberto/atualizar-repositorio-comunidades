@@ -75,10 +75,38 @@ def backups_restauraveis(backup_dir: str | Path) -> list[Path]:
     ]
 
 
-def texto_backups(backups: list[Path]) -> str:
+# ALTERADO [02/12/2026]: contexto das alterações na lista de backups (/restaurar)
+def _mapa_contexto_backups(historico_path: Path) -> dict[str, str]:
+    """Mapeia nome do arquivo `.bak` para o resumo da operação que o precedeu."""
+    try:
+        registros = historico_service.ler_historico(historico_path)
+    except (OSError, ValueError):
+        return {}
+    mapa: dict[str, str] = {}
+    for reg in registros:
+        if not reg.backup_path:
+            continue
+        chave = Path(reg.backup_path).name
+        partes = [reg.acao]
+        if reg.comunidade:
+            partes.append(reg.comunidade)
+        desc = " ".join(partes)
+        detalhe = getattr(reg, "detalhe", None)
+        if detalhe:
+            desc += f" ({detalhe})"
+        mapa[chave] = f"antes de: {desc}"
+    return mapa
+
+
+def texto_backups(backups: list[Path], contextos: dict[str, str] | None = None) -> str:
     """Lista numerada dos backups (limite `LIMITE_BACKUPS`)."""
     linhas = ["🗂️ *Backups disponíveis* (mais recente primeiro):"]
-    linhas += [f"{i}. `{caminho.name}`" for i, caminho in enumerate(backups[:LIMITE_BACKUPS], start=1)]
+    for i, caminho in enumerate(backups[:LIMITE_BACKUPS], start=1):
+        ctx = (contextos or {}).get(caminho.name)
+        if ctx:
+            linhas.append(f"{i}. `{caminho.name}` — {ctx}")
+        else:
+            linhas.append(f"{i}. `{caminho.name}`")
     linhas.append("\nEnvie o *número* do backup a restaurar.")
     return "\n".join(linhas)
 
@@ -306,7 +334,10 @@ async def cmd_restaurar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> E
         gerenciador.encerrar(uid)
         await update.message.reply_text("📭 Nenhum backup disponível para restauração.")
         return ConversationHandler.END
-    await update.message.reply_text(texto_backups(backups), parse_mode="Markdown")
+    await update.message.reply_text(
+        texto_backups(backups, _mapa_contexto_backups(_historico_path())),
+        parse_mode="Markdown",
+    )
     return EstadoConversa.RESTAURAR_ESCOLHA
 
 

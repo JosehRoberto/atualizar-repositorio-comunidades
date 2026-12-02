@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-02
+
+### Adicionado — Contexto das alterações na lista de backups (`/restaurar`)
+
+- **Adicionado:** `bot/handlers/publicacao.py` (região protegida §3.1) — `_mapa_contexto_backups()`
+  cruza `backup_path` do `historico_service` com os `.bak` em `texto_backups()`, exibindo
+  `— antes de: <acao> <comunidade> (<detalhe>)` no `/restaurar`.
+- **Testes:** +2 herméticos em `bot/tests/test_publicacao.py` (`TestContextoBackups`).
+  Suíte em **351**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **351 passed**.
+
 ## [0.9.5] - 2026-12-02
 
 ### Adicionado — Preenchimento de `detalhe` no `menu.py` e marco de `restaurar`

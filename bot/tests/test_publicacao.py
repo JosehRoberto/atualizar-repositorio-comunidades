@@ -447,3 +447,27 @@ class TestMensagemCommitDinamica:
             ),
         )
         assert publicacao._montar_mensagem_commit(hist) == "Norte4j: WhatsApp atualizado"
+
+
+class TestContextoBackups:
+    def test_mapa_contexto_e_texto_backups(self, tmp_path):
+        hist = tmp_path / "historico.jsonl"
+        bak = tmp_path / "README_20261202_123213.bak"
+        bak2 = tmp_path / "README_20261202_120012.bak"
+        historico_service.registrar(
+            hist,
+            historico_service.RegistroHistorico(
+                acao="editar",
+                usuario_id=1,
+                comunidade="Norte4j",
+                detalhe="WhatsApp atualizado",
+                backup_path=str(bak),
+            ),
+        )
+        mapa = publicacao._mapa_contexto_backups(hist)
+        texto = publicacao.texto_backups([bak, bak2], mapa)
+        assert "README_20261202_123213.bak` — antes de: editar Norte4j (WhatsApp atualizado)" in texto
+        assert "2. `README_20261202_120012.bak`" in texto
+
+    def test_texto_backups_sem_historico(self, tmp_path):
+        assert publicacao._mapa_contexto_backups(tmp_path / "inexistente.jsonl") == {}
