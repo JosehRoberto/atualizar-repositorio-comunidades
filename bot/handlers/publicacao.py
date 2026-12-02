@@ -268,13 +268,21 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
                 from bot.services.tempo import timestamp_belem
 
                 branch = f"atualizacao/{timestamp_belem()}"
+                # ALTERADO [02/12/2026]: descrição enriquecida do MR via LLM (fallback padrão)
+                descricao_mr = "Atualização automática via bot."
+                if Config.llm_habilitada():
+                    from bot.services import llm_assistente_service
+
+                    desc_ia = await llm_assistente_service.gerar_descricao_mr(mensagem_commit)
+                    if desc_ia:
+                        descricao_mr = desc_ia
                 try:
                     servico.criar_branch(branch)
                     servico.push(branch)
                     mr = servico.criar_merge_request(
                         branch,
                         mensagem_commit,
-                        "Atualização automática via bot.",
+                        descricao_mr,
                     )
                 finally:
                     try:
@@ -298,11 +306,30 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
                 servico.push()
         except GitError as erro_git:
             gerenciador.encerrar(uid)
-            await query.message.reply_text(f"⚠️ Falha ao publicar: {erro_git}")
+            msg = f"⚠️ Falha ao publicar: {erro_git}"
+            # ALTERADO [02/12/2026]: diagnóstico assistido de erro Git via LLM
+            if Config.llm_habilitada():
+                from bot.services import llm_assistente_service
+
+                status_git = "\n".join(servico.status())
+                contexto_erro = f"{erro_git}\n\nStatus:\n{status_git}" if status_git else str(erro_git)
+                diag = await llm_assistente_service.diagnosticar_erro_git(contexto_erro, "publicar")
+                if diag:
+                    msg += f"\n\n🤖 Diagnóstico (IA):\n{diag}"
+            await query.message.reply_text(msg)
             return ConversationHandler.END
         if erro is not None:
             gerenciador.encerrar(uid)
-            await query.message.reply_text(erro)
+            msg = erro
+            if Config.llm_habilitada():
+                from bot.services import llm_assistente_service
+
+                status_git = "\n".join(servico.status())
+                contexto_erro = f"{erro}\n\nStatus:\n{status_git}" if status_git else erro
+                diag = await llm_assistente_service.diagnosticar_erro_git(contexto_erro, "sincronizar")
+                if diag:
+                    msg += f"\n\n🤖 Diagnóstico (IA):\n{diag}"
+            await query.message.reply_text(msg)
             return ConversationHandler.END
         historico_service.registrar(
             _historico_path(),

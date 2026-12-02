@@ -34,6 +34,7 @@ NOMES_ESPERADOS = {
     "historico",
     "publicar",
     "restaurar",
+    "comandos",
     "cancelar",
 }
 

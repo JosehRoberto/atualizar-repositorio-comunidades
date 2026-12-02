@@ -165,7 +165,7 @@ class TestReadmeCommitsRebase:
     def test_pull_rebase_usa_flag(self, service):
         with mock.patch("bot.services.git_service.subprocess.run", return_value=_ok()) as run:
             service.pull_rebase()
-        assert run.call_args[0][0] == ["git", "pull", "--rebase"]
+        assert run.call_args[0][0] == ["git", "pull", "--rebase", "--autostash"]
 
     def test_pull_rebase_aborta_em_conflito(self, service):
         erro = subprocess.CalledProcessError(returncode=1, cmd=["git"], stderr="conflito")
@@ -175,7 +175,7 @@ class TestReadmeCommitsRebase:
             with pytest.raises(GitError):
                 service.pull_rebase()
         chamadas = [c[0][0] for c in run.call_args_list]
-        assert chamadas[0] == ["git", "pull", "--rebase"]
+        assert chamadas[0] == ["git", "pull", "--rebase", "--autostash"]
         assert chamadas[1] == ["git", "rebase", "--abort"]
 
 

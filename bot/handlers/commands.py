@@ -21,6 +21,8 @@ COMANDOS_MENU = [
     ("historico", "📜 Histórico de alterações"),
     ("publicar", "⬆️ Publicar alterações"),
     ("restaurar", "♻️ Restaurar backup"),
+    # ALTERADO [02/12/2026]: menu /comandos de manutenção segura
+    ("comandos", "🛠️ Manutenção segura"),
     ("cancelar", "↩️ Cancelar"),
 ]
 
@@ -90,5 +92,10 @@ def create_application() -> Application:
     application.add_handler(CommandHandler("listar", cmd_listar))
     application.add_handler(CommandHandler("validar", cmd_validar))
     application.add_handler(CommandHandler("historico", cmd_historico))
+    # ALTERADO [02/12/2026]: registra handlers do menu /comandos (prefixo mnt_)
+    from bot.handlers.manutencao import handlers_manutencao
+
+    for h in handlers_manutencao():
+        application.add_handler(h)
     application.add_error_handler(error_handler)
     return application

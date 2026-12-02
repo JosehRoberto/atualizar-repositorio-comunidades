@@ -5,6 +5,38 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-02
+
+### Adicionado — Menu `/comandos` de manutenção segura
+
+- **Adicionado:** `bot/handlers/manutencao.py` — comando `/comandos` com botões inline em whitelist
+  (`Status`, `Sincronizar`, `Últimos commits`, `Descartar alterações` com backup prévio +
+  confirmação, e diagnóstico com IA em falhas Git).
+- **Alterado:** `bot/services/git_service.py` (região protegida §3.1) — `ultimos_commits()`,
+  `descartar_alteracoes()` e `--autostash` em `pull_rebase()`.
+- **Alterado:** `bot/handlers/commands.py` (região protegida §3.1) — registra `/comandos` em
+  `COMANDOS_MENU` e `create_application()`.
+- **Testes:** +4 herméticos em `bot/tests/test_manutencao.py`. Suíte em **368**.
+
+## [0.10.0] - 2026-12-02
+
+### Adicionado — Camada opcional de IA (LLM) com Gemini e OpenRouter
+
+- **Adicionado:** `bot/config.py` (região protegida §3.1) e `bot/.env.example` — variáveis opcionais
+  `GEMINI_API_KEY`, `GEMINI_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `LLM_TIMEOUT_S` e
+  helper `Config.llm_habilitada()`.
+- **Adicionado:** `bot/services/llm_http_client.py`, `bot/services/gemini_service.py` e
+  `bot/services/openrouter_service.py` — cliente HTTP assíncrono compatível com OpenAI,
+  mascaramento de chaves em erros e timeout configurável.
+- **Adicionado:** `bot/services/llm_assistente_service.py` — interpretação de entrada livre,
+  auto-descoberta de links (com validação anti-SSRF), busca semântica, diagnóstico de erros Git,
+  descrição de MR e resumo de validação.
+- **Alterado:** `bot/handlers/publicacao.py` e `bot/handlers/menu.py` (regiões protegidas §3.1) —
+  descrição enriquecida no MR (`pub_mr`), diagnóstico assistido de erros Git e resumo acionável
+  no `/validar` (com degradação graciosa quando LLM não está configurada).
+- **Testes:** +12 herméticos em `bot/tests/test_llm_assistente_service.py`. Suíte em **363**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/ -q` → **363 passed**.
+
 ## [0.9.6] - 2026-12-02
 
 ### Adicionado — Contexto das alterações na lista de backups (`/restaurar`)
@@ -578,7 +610,39 @@
   planejamento estratégico, validação, manutenção de `backup/`, protocolos de diagnóstico/
   refatoração e **política de versionamento e tags** (`vX.Y[.Z]` anotada, `deploy validado: …`).
 - **Alterado:** `CHANGELOG.md` — confirmada a mesma estratégia de versões do `agendatipara-bot`
-  (marcos `### vX.Y (DD/MM/AAAA)` sob `## [Unreleased]` + `## Legenda`).
+  (marcos `### vX.Y (DD/MM/AAAA)` sob `## [Unreleased]
+
+## [0.11.0] - 2026-12-02
+
+### Adicionado — Menu `/comandos` de manutenção segura
+
+- **Adicionado:** `bot/handlers/manutencao.py` — comando `/comandos` com botões inline em whitelist
+  (`Status`, `Sincronizar`, `Últimos commits`, `Descartar alterações` com backup prévio +
+  confirmação, e diagnóstico com IA em falhas Git).
+- **Alterado:** `bot/services/git_service.py` (região protegida §3.1) — `ultimos_commits()`,
+  `descartar_alteracoes()` e `--autostash` em `pull_rebase()`.
+- **Alterado:** `bot/handlers/commands.py` (região protegida §3.1) — registra `/comandos` em
+  `COMANDOS_MENU` e `create_application()`.
+- **Testes:** +4 herméticos em `bot/tests/test_manutencao.py`. Suíte em **368**.
+
+## [0.10.0] - 2026-12-02
+
+### Adicionado — Camada opcional de IA (LLM) com Gemini e OpenRouter
+
+- **Adicionado:** `bot/config.py` (região protegida §3.1) e `bot/.env.example` — variáveis opcionais
+  `GEMINI_API_KEY`, `GEMINI_MODEL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `LLM_TIMEOUT_S` e
+  helper `Config.llm_habilitada()`.
+- **Adicionado:** `bot/services/llm_http_client.py`, `bot/services/gemini_service.py` e
+  `bot/services/openrouter_service.py` — cliente HTTP assíncrono compatível com OpenAI,
+  mascaramento de chaves em erros e timeout configurável.
+- **Adicionado:** `bot/services/llm_assistente_service.py` — interpretação de entrada livre,
+  auto-descoberta de links (com validação anti-SSRF), busca semântica, diagnóstico de erros Git,
+  descrição de MR e resumo de validação.
+- **Alterado:** `bot/handlers/publicacao.py` e `bot/handlers/menu.py` (regiões protegidas §3.1) —
+  descrição enriquecida no MR (`pub_mr`), diagnóstico assistido de erros Git e resumo acionável
+  no `/validar` (com degradação graciosa quando LLM não está configurada).
+- **Testes:** +12 herméticos em `bot/tests/test_llm_assistente_service.py`. Suíte em **363**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/ -q` → **363 passed**.` + `## Legenda`).
 - **Arquivos:** `AGENTS.md`, `CHANGELOG.md`.
 
 ### v0.1.0 (21/10/2026) — Base do projeto

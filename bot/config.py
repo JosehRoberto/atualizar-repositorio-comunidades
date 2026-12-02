@@ -36,6 +36,25 @@ class Config:
     BACKUP_DIR = Path(os.getenv("BACKUP_DIR", str(PROJECT_ROOT / "backup")))
     TIMEZONE = os.getenv("TIMEZONE", "America/Belem")
 
+    # ALTERADO [02/12/2026]: chaves opcionais de LLM para camada assistida
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+    LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "25.0"))
+    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    LLM_FALLBACK_ENABLED = os.getenv("LLM_FALLBACK_ENABLED", "true").strip().lower() in (
+        "1",
+        "true",
+        "sim",
+        "yes",
+    )
+
+    @classmethod
+    def llm_habilitada(cls) -> bool:
+        """Retorna True se ao menos uma chave de LLM estiver configurada."""
+        return bool(cls.GEMINI_API_KEY or cls.OPENROUTER_API_KEY)
+
     @classmethod
     def validar(cls) -> list[str]:
         """Retorna a lista de problemas de configuração (lista vazia = tudo ok)."""

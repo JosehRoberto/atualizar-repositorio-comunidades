@@ -167,7 +167,8 @@ class GitService:
         Em conflito, aborta o rebase (preserva os commits locais) e propaga o erro (R2).
         """
         try:
-            self._git("pull", "--rebase")
+            # ALTERADO [02/12/2026]: --autostash evita bloqueio por unstaged changes
+            self._git("pull", "--rebase", "--autostash")
         except GitError:
             try:
                 self._git("rebase", "--abort")
@@ -251,3 +252,13 @@ class GitService:
         if resposta.status_code >= 400:
             raise GitError(f"falha ao criar Merge Request (HTTP {resposta.status_code})")
         return resposta.json()
+
+    # ALTERADO [02/12/2026]: métodos seguros para o menu /comandos
+    def ultimos_commits(self, limite: int = 5) -> list[str]:
+        """Retorna os últimos `limite` commits em formato resumido (`--oneline`)."""
+        saida = self._git("log", f"-n{limite}", "--oneline")
+        return [linha for linha in saida.splitlines() if linha.strip()]
+
+    def descartar_alteracoes(self) -> None:
+        """Descarta alterações não commitadas em arquivos rastreados (`git restore .`)."""
+        self._git("restore", ".")

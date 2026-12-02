@@ -1372,6 +1372,13 @@ async def cmd_validar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     ]
     linhas += [f"• {problema}" for problema in relatorio.problemas[:40]]
     await update.message.reply_text("\n".join(linhas))
+    # ALTERADO [02/12/2026]: resumo acionável da validação via LLM quando habilitada
+    if Config.llm_habilitada():
+        from bot.services import llm_assistente_service
+
+        resumo = await llm_assistente_service.resumir_validacao("\n".join(linhas))
+        if resumo:
+            await update.message.reply_text(f"🤖 Sugestão (IA):\n{resumo}")
 
 
 async def cmd_historico(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
