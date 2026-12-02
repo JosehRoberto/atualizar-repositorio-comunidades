@@ -5,6 +5,21 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+### Adicionado — Criação de novas seções pelo bot (§2.6)
+
+- **Adicionado:** `bot/services/readme_service.py` — `slugify()` e `ReadmeDoc.criar_secao(emoji, titulo)`
+  para inserir `<a name="slug"></a>`, título `## <emoji> <Título>`, tabela `| Comunidade | Links |`
+  antes de `## 🤝 Como Contribuir` e atualizar a lista "Navegação Rápida".
+- **Adicionado:** `bot/services/validacao_service.py` — `validar_nova_secao()` e parâmetro opcional
+  `secoes_adicionadas` em `comparar_estrutura()`.
+- **Adicionado:** `bot/handlers/state_manager.py` e `bot/handlers/menu.py` — botão
+  "➕ Criar nova seção" em `NOVA_SECAO`, estados `NOVA_SECAO_EMOJI`/`NOVA_SECAO_TITULO` e criação
+  automática da seção em `aplicar_no_doc()`.
+- **Testes:** +5 herméticos (`test_readme_service.py`, `test_validacao_service.py`). Suíte em **342**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **342 passed**.
+
 ### v0.7.1 (21/10/2026) — Correção do 1º clique na edição e "Voltar" no menu de links
 
 - **Corrigido:** no `/editar`, o **primeiro** clique em "Links" exibia "Qual é o novo nome?" (e "Nome"

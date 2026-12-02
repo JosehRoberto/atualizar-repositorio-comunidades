@@ -363,15 +363,70 @@ def validar_readme(doc: ReadmeDoc) -> Relatorio:
     return Relatorio(problemas)
 
 
-def comparar_estrutura(antes: ReadmeDoc, depois: ReadmeDoc) -> Relatorio:
+# ALTERADO [02/12/2026]: validação de nova seção e suporte em comparar_estrutura (§2.6)
+def validar_nova_secao(doc: ReadmeDoc, emoji: str, titulo: str) -> Relatorio:
+    """Valida emoji, título e unicidade de âncora/nome para criação de seção."""
+    from bot.services.readme_service import _norm, slugify
+
+    problemas: list[Problema] = []
+    if not emoji.strip():
+        problemas.append(Problema(ERRO, "emoji_vazio", "O emoji da seção não pode ser vazio."))
+    titulo_limpo = titulo.strip()
+    if not titulo_limpo:
+        problemas.append(Problema(ERRO, "titulo_vazio", "O título da seção não pode ser vazio."))
+        return Relatorio(problemas)
+
+    slug = slugify(titulo_limpo)
+    if not slug:
+        problemas.append(Problema(ERRO, "slug_invalido", "O título não gera uma âncora válida."))
+        return Relatorio(problemas)
+
+    titulo_norm = _norm(titulo_limpo)
+    for sec in doc.secoes:
+        if _norm(sec.nome) == titulo_norm:
+            problemas.append(
+                Problema(ERRO, "secao_duplicada", f"Já existe uma seção com nome '{sec.nome}'.")
+            )
+            break
+        if sec.ancora == slug:
+            problemas.append(
+                Problema(ERRO, "ancora_duplicada", f"Já existe uma seção com âncora '#{slug}'.")
+            )
+            break
+
+    if any(item.slug == slug for item in doc.navegacao):
+        problemas.append(
+            Problema(ERRO, "nav_duplicada", f"A Navegação Rápida já contém '#{slug}'.")
+        )
+    return Relatorio(problemas)
+
+
+def comparar_estrutura(
+    antes: ReadmeDoc,
+    depois: ReadmeDoc,
+    secoes_adicionadas: set[str] | None = None,
+) -> Relatorio:
     """Confere se a edição preservou seções, âncoras e navegação (edição cirúrgica)."""
     problemas: list[Problema] = []
-    if antes.listar_secoes() != depois.listar_secoes():
+    adicionadas = secoes_adicionadas or set()
+
+    secoes_antes = antes.listar_secoes()
+    secoes_depois = [s for s in depois.listar_secoes() if s not in adicionadas]
+    if secoes_antes != secoes_depois:
         problemas.append(Problema(ERRO, "secoes_alteradas", "A lista de seções foi alterada."))
-    if [item.slug for item in antes.navegacao] != [item.slug for item in depois.navegacao]:
+
+    slugs_adicionados = {
+        sec.ancora for sec in depois.secoes if sec.titulo in adicionadas and sec.ancora
+    }
+    nav_antes = [item.slug for item in antes.navegacao]
+    nav_depois = [item.slug for item in depois.navegacao if item.slug not in slugs_adicionados]
+    if nav_antes != nav_depois:
         problemas.append(Problema(ERRO, "navegacao_alterada", "A navegação rápida foi alterada."))
+
     ancoras_antes = [(secao.nome, secao.ancora) for secao in antes.secoes]
-    ancoras_depois = [(secao.nome, secao.ancora) for secao in depois.secoes]
+    ancoras_depois = [
+        (secao.nome, secao.ancora) for secao in depois.secoes if secao.titulo not in adicionadas
+    ]
     if ancoras_antes != ancoras_depois:
         problemas.append(Problema(ERRO, "ancoras_alteradas", "Âncoras das seções foram alteradas."))
     return Relatorio(problemas)

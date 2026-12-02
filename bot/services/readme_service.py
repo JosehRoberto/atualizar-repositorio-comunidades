@@ -426,6 +426,63 @@ class ReadmeDoc:
             desejada = oc.comunidade.nome_normalizado() == ref
             self.linhas[oc.idx] = _toggle_marcador(self.linhas[oc.idx], desejada)
 
+    # ALTERADO [02/12/2026]: criação cirúrgica de nova seção (§2.6)
+    def criar_secao(self, emoji: str, titulo: str) -> Secao:
+        """Cria uma nova seção antes de 'Como Contribuir' e atualiza a Navegação Rápida."""
+        emoji_limpo = emoji.strip()
+        titulo_limpo = titulo.strip()
+        if not titulo_limpo:
+            raise ValueError("Título da seção não pode ser vazio.")
+        slug = slugify(titulo_limpo)
+        if not slug:
+            raise ValueError("Não foi possível gerar uma âncora válida para o título.")
+
+        titulo_norm = _norm(titulo_limpo)
+        for sec in self.secoes:
+            if _norm(sec.nome) == titulo_norm or sec.ancora == slug:
+                raise ValueError(f"Seção ou âncora já existente: {sec.titulo}")
+
+        idx_insercao_nav = self._indice_insercao_navegacao()
+        if idx_insercao_nav is not None:
+            rotulo_nav = f"{emoji_limpo} {titulo_limpo}".strip()
+            self.linhas.insert(idx_insercao_nav, f"- [{rotulo_nav}](#{slug})")
+            self._recalcular_estrutura()
+
+        idx_destino = self._indice_como_contribuir()
+        cabecalho = f"## {emoji_limpo} {titulo_limpo}" if emoji_limpo else f"## {titulo_limpo}"
+        bloco = [
+            f'<a name="{slug}"></a>',
+            cabecalho,
+            "",
+            "| Comunidade | Links |",
+            "|---|---|",
+            "",
+            "---",
+            "",
+        ]
+        self.linhas[idx_destino:idx_destino] = bloco
+        self._recalcular_estrutura()
+        return self.encontrar_secao(titulo_limpo)
+
+    def _indice_insercao_navegacao(self) -> int | None:
+        if not self.navegacao:
+            return None
+        for item in self.navegacao:
+            if item.slug == "como-contribuir" or "como contribuir" in _norm(item.texto):
+                return item.idx
+        return self.navegacao[-1].idx + 1
+
+    def _indice_como_contribuir(self) -> int:
+        for sec in self.secoes:
+            if sec.ancora == "como-contribuir" or "como contribuir" in _norm(sec.nome):
+                return sec.idx_ancora if sec.idx_ancora is not None else sec.idx_titulo
+        return len(self.linhas)
+
+
+def slugify(titulo: str) -> str:
+    """Gera slug de âncora HTML a partir do título da seção."""
+    return re.sub(r"[^a-z0-9]+", "-", _norm(titulo)).strip("-")
+
 
 def parse_readme(texto: str) -> ReadmeDoc:
     """Analisa o texto do README e devolve um documento editável."""

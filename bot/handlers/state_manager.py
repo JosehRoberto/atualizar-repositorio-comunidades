@@ -26,6 +26,9 @@ class EstadoConversa(Enum):
     NOVA_NOME = "nova_nome"
     NOVA_LINKS = "nova_links"
     NOVA_SECAO = "nova_secao"
+    # ALTERADO [02/12/2026]: criação de nova seção (§2.6).
+    NOVA_SECAO_EMOJI = "nova_secao_emoji"
+    NOVA_SECAO_TITULO = "nova_secao_titulo"
     # ALTERADO [21/10/2026]: estados de candidatos para busca fuzzy (§2.10).
     # Editar comunidade
     EDITAR_NOME = "editar_nome"
@@ -115,6 +118,8 @@ class ConversaUsuario:
     rascunho: Comunidade | None = None
     nome_original: str | None = None
     secao_alvo: str | None = None
+    nova_secao_emoji: str | None = None
+    nova_secao_titulo: str | None = None
     campo_editar: str | None = None
     candidatos: list[tuple[str, str, str]] = field(default_factory=list)
     link_indice: int | None = None
@@ -134,6 +139,8 @@ class ConversaUsuario:
         self.rascunho = None
         self.nome_original = None
         self.secao_alvo = None
+        self.nova_secao_emoji = None
+        self.nova_secao_titulo = None
         self.campo_editar = None
         self.candidatos = []
         self.link_indice = None

@@ -269,3 +269,28 @@ class TestRelatorio:
 
         rel = Relatorio([Problema(AVISO, "y", "msg")])
         assert rel.ok is True and len(rel.avisos) == 1
+
+
+class TestValidarNovaSecao:
+    def test_valida_secao_nova_ok(self, doc):
+        from bot.services.validacao_service import validar_nova_secao
+
+        rel = validar_nova_secao(doc, "🤖", "Inteligência Artificial")
+        assert rel.ok is True
+
+    def test_rejeita_emoji_vazio_e_secao_duplicada(self, doc):
+        from bot.services.validacao_service import validar_nova_secao
+
+        rel_emoji = validar_nova_secao(doc, "  ", "Nova Seção")
+        assert "emoji_vazio" in [p.codigo for p in rel_emoji.erros]
+
+        rel_dup = validar_nova_secao(doc, "💻", doc.secoes[0].nome)
+        assert "secao_duplicada" in [p.codigo for p in rel_dup.erros]
+
+    def test_comparar_estrutura_aceita_secao_adicionada(self, doc):
+        from bot.services.readme_service import parse_readme
+
+        depois = parse_readme(doc.render())
+        nova = depois.criar_secao("🤖", "Inteligência Artificial")
+        rel = comparar_estrutura(doc, depois, secoes_adicionadas={nova.titulo})
+        assert rel.ok is True

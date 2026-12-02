@@ -41,10 +41,10 @@ formatação Markdown existentes, com backup, preview, aprovação explícita e 
 | Repositório alvo (dados) | `https://gitlab.com/paralivre/comunidades-de-tecnologia-pa` (branch `master`) |
 | Clone local do alvo | `repositorio/` (repositório git aninhado, ignorado no git do projeto) |
 | Status atual | **MVP funcional — bot operacional** |
-| Versão | `v0.7.1` (tag anotada) |
+| Versão | `v0.8.0` (tag anotada) |
 | Python | Python 3.12 |
 | Biblioteca | `python-telegram-bot` 22.7 (v20+) |
-| Testes | **337** herméticos |
+| Testes | **342** herméticos |
 
 **Escopo do cadastro (schema real do README):**
 - Cada comunidade tem **apenas `nome` + `links`** (`| Comunidade | Links |`) — sem cidade,
@@ -412,8 +412,8 @@ sudo systemctl enable --now atualizar-repositorio-bot.service
    `v0.7.0` e `v0.7.1` criadas e **já publicadas** no `origin` (a `v0.5.0` foi embutida na `v0.6.0`).
 3. ✅ **Busca fuzzy (§2.10):** `busca_service` (match exato → `difflib` com limiar `0,6`) + lista
    numerada de candidatos; desempate por URL em nomes homônimos; testes em **258**.
-4. 🔜 **Criação de novas seções (§2.6):** âncora + título `## <emoji> <Título>` + tabela + atualização
-   da "Navegação Rápida", inserida antes de `## 🤝 Como Contribuir`.
+4. ✅ **Criação de novas seções (§2.6):** `ReadmeDoc.criar_secao`, `validar_nova_secao`, botão
+   "➕ Criar nova seção" em `NOVA_SECAO` (`NOVA_SECAO_EMOJI` → `NOVA_SECAO_TITULO`); suíte em **342**.
 5. 🔜 **Fluxo de branch/Merge Request:** usar `git_service.criar_branch`/`criar_merge_request` como
    alternativa ao `push` direto em `/publicar`.
 6. 🔜 **Normalização inicial do clone:** ao inserir a primeira comunidade, normalizar o marcador

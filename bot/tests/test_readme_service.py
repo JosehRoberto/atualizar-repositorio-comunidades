@@ -243,3 +243,19 @@ class TestIO:
         doc.inserir("Linguagens de Programação", Comunidade("GruPy Pará", [Link("Site", "https://grupy.pa")]))
         salvar_readme(doc, arquivo)
         assert "GruPy Pará" in arquivo.read_text(encoding="utf-8")
+
+
+class TestCriarSecao:
+    def test_cria_secao_e_atualiza_navegacao(self, doc):
+        secao = doc.criar_secao("🤖", "Inteligência Artificial")
+        assert secao.nome == "Inteligência Artificial"
+        assert secao.ancora == "inteligencia-artificial"
+        assert any(item.slug == "inteligencia-artificial" for item in doc.navegacao)
+        doc.inserir("Inteligência Artificial", Comunidade("IA Pará", [Link("Site", "https://ia.pa")]))
+        assert doc.buscar("IA Pará") is not None
+
+    def test_rejeita_secao_ou_titulo_vazio(self, doc):
+        with pytest.raises(ValueError):
+            doc.criar_secao("🤖", "   ")
+        with pytest.raises(ValueError):
+            doc.criar_secao("💻", "Linguagens de Programação")

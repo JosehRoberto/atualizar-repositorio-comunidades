@@ -367,6 +367,9 @@ def aplicar_no_doc(doc, conversa) -> str:
     acao = conversa.acao
     comunidade = conversa.rascunho
     if acao is Acao.NOVA:
+        # ALTERADO [02/12/2026]: cria nova seção antes de inserir comunidade (§2.6)
+        if conversa.nova_secao_titulo:
+            doc.criar_secao(conversa.nova_secao_emoji or "", conversa.nova_secao_titulo)
         doc.inserir(conversa.secao_alvo, comunidade, marcar=True)
         return f"✅ Inserida *{_md(comunidade.nome)}* em *{_md(conversa.secao_alvo)}*."
     if acao is Acao.EDITAR:
@@ -470,7 +473,13 @@ async def nova_links(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Esta
         if not conversa.rascunho.links:
             await update.message.reply_text("⚠️ Informe ao menos 1 link antes de concluir.")
             return EstadoConversa.NOVA_LINKS
-        await update.message.reply_text(texto_lista_secoes(carregar_readme(Config.README_PATH)), parse_mode="Markdown")
+        await update.message.reply_text(
+            texto_lista_secoes(carregar_readme(Config.README_PATH)),
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup(
+                [[InlineKeyboardButton("➕ Criar nova seção", callback_data="nova_secao_criar")]]
+            ),
+        )
         return EstadoConversa.NOVA_SECAO
     links, invalidas = parse_links(texto)
     conversa.rascunho.links.extend(links)
@@ -492,6 +501,56 @@ async def nova_secao(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Esta
         )
         return EstadoConversa.NOVA_SECAO
     conversa.secao_alvo = secao
+    conversa.nova_secao_emoji = None
+    conversa.nova_secao_titulo = None
+    relatorio = validar_comunidade(doc, conversa.rascunho)
+    if not relatorio.ok:
+        await update.message.reply_text(
+            "⚠️ Corrija antes de continuar:\n" + "\n".join(str(p) for p in relatorio.erros)
+        )
+        return EstadoConversa.NOVA_LINKS
+    return await _enviar_preview(update, conversa)
+
+
+# ALTERADO [02/12/2026]: handlers para criação de nova seção (§2.6)
+async def iniciar_criar_secao(update: Update, context: ContextTypes.DEFAULT_TYPE) -> EstadoConversa:
+    """Inicia o fluxo de criação de nova seção a partir do botão em NOVA_SECAO."""
+    query = update.callback_query
+    await query.answer()
+    conversa = gerenciador.obter(query.from_user.id)
+    conversa.estado = EstadoConversa.NOVA_SECAO_EMOJI
+    await query.message.reply_text("🎨 Envie o *emoji* da nova seção (ex.: `🤖`).", parse_mode="Markdown")
+    return EstadoConversa.NOVA_SECAO_EMOJI
+
+
+async def nova_secao_emoji(update: Update, context: ContextTypes.DEFAULT_TYPE) -> EstadoConversa:
+    """Recebe o emoji da nova seção e pede o título."""
+    conversa = gerenciador.obter(update.effective_user.id)
+    emoji = (update.message.text or "").strip()
+    if not emoji:
+        await update.message.reply_text("⚠️ Envie um emoji válido para a seção.")
+        return EstadoConversa.NOVA_SECAO_EMOJI
+    conversa.nova_secao_emoji = emoji
+    conversa.estado = EstadoConversa.NOVA_SECAO_TITULO
+    await update.message.reply_text("📝 Envie o *título* da nova seção.", parse_mode="Markdown")
+    return EstadoConversa.NOVA_SECAO_TITULO
+
+
+async def nova_secao_titulo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> EstadoConversa:
+    """Valida o título da nova seção e segue para o preview."""
+    from bot.services.validacao_service import validar_nova_secao
+
+    conversa = gerenciador.obter(update.effective_user.id)
+    titulo = (update.message.text or "").strip()
+    doc = carregar_readme(Config.README_PATH)
+    rel_secao = validar_nova_secao(doc, conversa.nova_secao_emoji or "", titulo)
+    if not rel_secao.ok:
+        await update.message.reply_text(
+            "⚠️ " + "\n".join(str(p) for p in rel_secao.erros) + "\nEnvie outro título."
+        )
+        return EstadoConversa.NOVA_SECAO_TITULO
+    conversa.nova_secao_titulo = titulo
+    conversa.secao_alvo = titulo
     relatorio = validar_comunidade(doc, conversa.rascunho)
     if not relatorio.ok:
         await update.message.reply_text(
@@ -1321,7 +1380,16 @@ def montar_conversation_handler() -> ConversationHandler:
     estados = {
         EstadoConversa.NOVA_NOME: [MessageHandler(filters.TEXT & ~filters.COMMAND, nova_nome)],
         EstadoConversa.NOVA_LINKS: [MessageHandler(filters.TEXT & ~filters.COMMAND, nova_links)],
-        EstadoConversa.NOVA_SECAO: [MessageHandler(filters.TEXT & ~filters.COMMAND, nova_secao)],
+        EstadoConversa.NOVA_SECAO: [
+            CallbackQueryHandler(iniciar_criar_secao, pattern="^nova_secao_criar$"),
+            MessageHandler(filters.TEXT & ~filters.COMMAND, nova_secao),
+        ],
+        EstadoConversa.NOVA_SECAO_EMOJI: [
+            MessageHandler(filters.TEXT & ~filters.COMMAND, nova_secao_emoji)
+        ],
+        EstadoConversa.NOVA_SECAO_TITULO: [
+            MessageHandler(filters.TEXT & ~filters.COMMAND, nova_secao_titulo)
+        ],
         EstadoConversa.EDITAR_NOME: [
             MessageHandler(filters.TEXT & ~filters.COMMAND, editar_nome),
             CallbackQueryHandler(editar_listar, pattern=PADRAO_LISTAR),
