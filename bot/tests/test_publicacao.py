@@ -383,3 +383,38 @@ class TestPublicarMR:
         assert estado == ConversationHandler.END
         servico._git.assert_called_with(["checkout", "master"])
         assert any("Falha ao publicar" in t for t, _ in update.callback_query.message.sent)
+
+
+class TestMensagemCommitDinamica:
+    def test_fallback_historico_vazio_ou_inexistente(self, tmp_path):
+        assert publicacao._montar_mensagem_commit(tmp_path / "inexistente.jsonl") == publicacao.MENSAGEM_COMMIT
+
+    def test_uma_operacao_nova_editar_remover(self, tmp_path):
+        hist = tmp_path / "historico.jsonl"
+        historico_service.registrar(
+            hist,
+            historico_service.RegistroHistorico(
+                acao="nova", usuario_id=1, comunidade="IA Pará", secao="Inteligência Artificial"
+            ),
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Adicionada IA Pará em Inteligência Artificial"
+
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="publicar", usuario_id=1, commit="abc")
+        )
+        assert publicacao._montar_mensagem_commit(hist) == publicacao.MENSAGEM_COMMIT
+
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="editar", usuario_id=1, comunidade="AWS\nCastanhal")
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Editada AWS Castanhal"
+
+    def test_multiplas_operacoes_pendentes(self, tmp_path):
+        hist = tmp_path / "historico.jsonl"
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="editar", usuario_id=1, comunidade="A")
+        )
+        historico_service.registrar(
+            hist, historico_service.RegistroHistorico(acao="remover", usuario_id=1, comunidade="B")
+        )
+        assert publicacao._montar_mensagem_commit(hist) == "Atualiza comunidades via bot (2 alterações)"

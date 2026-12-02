@@ -163,6 +163,41 @@ async def cmd_publicar(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Es
     return EstadoConversa.PUBLICAR_CONFIRMACAO
 
 
+# ALTERADO [02/12/2026]: mensagem de commit dinâmica a partir do histórico
+def _montar_mensagem_commit(historico_path: Path) -> str:
+    """Compõe a mensagem de commit com base nas operações não publicadas do histórico."""
+    try:
+        registros = historico_service.ler_historico(historico_path)
+    except (OSError, ValueError):
+        return MENSAGEM_COMMIT
+
+    pendentes: list[historico_service.RegistroHistorico] = []
+    for reg in reversed(registros):
+        if reg.acao in ("publicar", "publicar_mr"):
+            break
+        if reg.acao in ("nova", "editar", "remover", "restaurar"):
+            pendentes.append(reg)
+
+    if not pendentes:
+        return MENSAGEM_COMMIT
+
+    if len(pendentes) == 1:
+        reg = pendentes[0]
+        nome = (reg.comunidade or "").replace("\n", " ").replace("\r", " ").strip()
+        secao = (reg.secao or "").replace("\n", " ").replace("\r", " ").strip()
+        if reg.acao == "nova" and nome:
+            return f"Adicionada {nome} em {secao}" if secao else f"Adicionada {nome}"
+        if reg.acao == "editar" and nome:
+            return f"Editada {nome}"
+        if reg.acao == "remover" and nome:
+            return f"Removida {nome}"
+        if reg.acao == "restaurar":
+            return "Restaura README a partir de backup"
+        return MENSAGEM_COMMIT
+
+    return f"Atualiza comunidades via bot ({len(pendentes)} alterações)"
+
+
 async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYPE) -> EstadoConversa:
     """Confirma (commit + push) ou cancela a publicação."""
     query = update.callback_query
@@ -183,8 +218,9 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
         # sincronização usa rebase para permitir publicar com o remoto à frente
         # (planejamento guarda-publicacao-pendente, R1/R2).
         try:
+            mensagem_commit = _montar_mensagem_commit(_historico_path())
             commit = (
-                servico.commit(Config.README_PATH, MENSAGEM_COMMIT)
+                servico.commit(Config.README_PATH, mensagem_commit)
                 if servico.readme_pendente(Config.README_PATH)
                 else None
             )
@@ -198,7 +234,7 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
                     servico.push(branch)
                     mr = servico.criar_merge_request(
                         branch,
-                        MENSAGEM_COMMIT,
+                        mensagem_commit,
                         "Atualização automática via bot.",
                     )
                 finally:

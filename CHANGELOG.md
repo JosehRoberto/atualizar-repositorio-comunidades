@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-02
+
+### Adicionado — Mensagem de commit dinâmica no `/publicar`
+
+- **Adicionado:** `bot/handlers/publicacao.py` (região protegida §3.1) — helper
+  `_montar_mensagem_commit()` que compõe a mensagem de commit (e título do MR) a partir dos
+  registros pendentes em `historico_service.ler_historico()`, com sanitização e fallback seguro para
+  `MENSAGEM_COMMIT`.
+- **Testes:** +3 herméticos em `bot/tests/test_publicacao.py` (`TestMensagemCommitDinamica`).
+  Suíte em **347**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **347 passed**.
+
 ## [0.9.0] - 2026-12-02
 
 ### Adicionado — Fluxo Branch + MR no `/publicar` e normalização do marcador
