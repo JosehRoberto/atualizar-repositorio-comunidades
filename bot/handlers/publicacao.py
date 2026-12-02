@@ -32,10 +32,11 @@ from bot.services.git_service import GitError, GitService
 logger = logging.getLogger(__name__)
 
 CB_PUB_OK = "pub_ok"
+CB_PUB_MR = "pub_mr"
 CB_PUB_CANCELAR = "pub_cancelar"
 CB_REST_OK = "rest_ok"
 CB_REST_CANCELAR = "rest_cancelar"
-PADRAO_PUB = f"^({CB_PUB_OK}|{CB_PUB_CANCELAR})$"
+PADRAO_PUB = f"^({CB_PUB_OK}|{CB_PUB_MR}|{CB_PUB_CANCELAR})$"
 PADRAO_REST = f"^({CB_REST_OK}|{CB_REST_CANCELAR})$"
 
 LIMITE_BACKUPS = 10
@@ -116,6 +117,7 @@ def teclado_publicacao() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         [[
             InlineKeyboardButton("✅ Publicar", callback_data=CB_PUB_OK),
+            InlineKeyboardButton("🔀 Branch + MR", callback_data=CB_PUB_MR),
             InlineKeyboardButton("❌ Cancelar", callback_data=CB_PUB_CANCELAR),
         ]]
     )
@@ -186,6 +188,35 @@ async def publicar_confirmacao(update: Update, context: ContextTypes.DEFAULT_TYP
                 if servico.readme_pendente(Config.README_PATH)
                 else None
             )
+            if query.data == CB_PUB_MR:
+                # ALTERADO [02/12/2026]: fluxo alternativo Branch + Merge Request
+                from bot.services.tempo import timestamp_belem
+
+                branch = f"atualizacao/{timestamp_belem()}"
+                try:
+                    servico.criar_branch(branch)
+                    servico.push(branch)
+                    mr = servico.criar_merge_request(
+                        branch,
+                        MENSAGEM_COMMIT,
+                        "Atualização automática via bot.",
+                    )
+                finally:
+                    try:
+                        servico._git(["checkout", servico.branch])
+                    except GitError:
+                        pass
+                historico_service.registrar(
+                    _historico_path(),
+                    historico_service.RegistroHistorico(
+                        acao="publicar_mr", usuario_id=uid, commit=commit
+                    ),
+                )
+                gerenciador.encerrar(uid)
+                url_mr = mr.get("web_url") or branch
+                await query.message.reply_text(f"🔀 Merge Request criado: {url_mr}")
+                return ConversationHandler.END
+
             erro = escrita_service.sincronizar_publicacao_seguro(servico)
             if erro is None:
                 servico.push()

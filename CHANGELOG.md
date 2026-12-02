@@ -5,6 +5,19 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+### Adicionado — Fluxo Branch + MR no `/publicar` e normalização do marcador
+
+- **Adicionado:** `bot/handlers/publicacao.py` (região protegida §3.1) — botão `"🔀 Branch + MR"`
+  (`pub_mr`) em `PUBLICAR_CONFIRMACAO`, criando branch `atualizacao/YYYYMMDD_HHMMSS`, realizando
+  `push` e abrindo Merge Request via `git_service.criar_merge_request`, com retorno garantido
+  para a branch padrão (`master`) em bloco `finally`.
+- **Executado:** backup prévio (`backup/README_20261202_114828.bak`) e normalização do marcador
+  `:triangular_flag_on_post:` no `repositorio/README.md` para **Divas Digitais**.
+- **Testes:** +2 herméticos em `bot/tests/test_publicacao.py` (`TestPublicarMR`). Suíte em **344**.
+- **Validado:** `py_compile` OK; import de `create_application` OK; `pytest bot/tests/` → **344 passed**.
+
 ## [0.8.0] - 2026-12-02
 
 ### Adicionado — Criação de novas seções pelo bot (§2.6)

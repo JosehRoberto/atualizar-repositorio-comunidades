@@ -44,7 +44,7 @@ formatação Markdown existentes, com backup, preview, aprovação explícita e 
 | Versão | `v0.8.0` (tag anotada) |
 | Python | Python 3.12 |
 | Biblioteca | `python-telegram-bot` 22.7 (v20+) |
-| Testes | **342** herméticos |
+| Testes | **344** herméticos |
 
 **Escopo do cadastro (schema real do README):**
 - Cada comunidade tem **apenas `nome` + `links`** (`| Comunidade | Links |`) — sem cidade,
@@ -414,12 +414,12 @@ sudo systemctl enable --now atualizar-repositorio-bot.service
    numerada de candidatos; desempate por URL em nomes homônimos; testes em **258**.
 4. ✅ **Criação de novas seções (§2.6):** `ReadmeDoc.criar_secao`, `validar_nova_secao`, botão
    "➕ Criar nova seção" em `NOVA_SECAO` (`NOVA_SECAO_EMOJI` → `NOVA_SECAO_TITULO`); suíte em **342**.
-5. 🔜 **Fluxo de branch/Merge Request:** usar `git_service.criar_branch`/`criar_merge_request` como
-   alternativa ao `push` direto em `/publicar`.
-6. 🔜 **Normalização inicial do clone:** ao inserir a primeira comunidade, normalizar o marcador
-   `:triangular_flag_on_post:` (hoje 9 marcadas; deve sobrar só **Divas Digitais**).
-7. 🔜 **Backlog:** revisar os 2 problemas legítimos apontados por `🧩 Validar README` (URL do Discord
-   repetida; marcador múltiplo).
+5. ✅ **Fluxo de branch/Merge Request:** botão `"🔀 Branch + MR"` (`pub_mr`) em `/publicar`
+   (`bot/handlers/publicacao.py`), com retorno para `master` e suíte em **344**.
+6. ✅ **Normalização inicial do clone:** marcador `:triangular_flag_on_post:` normalizado para
+   **Divas Digitais** (com backup `backup/README_20261202_114828.bak`).
+7. 🔜 **Backlog:** revisar o único erro restante apontado por `🧩 Validar README` (URL do Discord
+   duplicada `https://discord.gg/s6j3vnGjmE` entre *AWS User Group Castanhal* e *XibéSec*).
 
 ---
 

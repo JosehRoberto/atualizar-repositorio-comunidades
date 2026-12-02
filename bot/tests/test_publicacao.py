@@ -175,7 +175,7 @@ class TestTextosETeclados:
     def test_teclado_publicacao(self):
         teclado = publicacao.teclado_publicacao()
         callbacks = [b.callback_data for linha in teclado.inline_keyboard for b in linha]
-        assert callbacks == [publicacao.CB_PUB_OK, publicacao.CB_PUB_CANCELAR]
+        assert callbacks == [publicacao.CB_PUB_OK, publicacao.CB_PUB_MR, publicacao.CB_PUB_CANCELAR]
 
     def test_teclado_restauracao(self):
         teclado = publicacao.teclado_restauracao()
@@ -343,3 +343,43 @@ class TestIntegracao:
             EstadoConversa.RESTAURAR_ESCOLHA,
             EstadoConversa.RESTAURAR_CONFIRMACAO,
         }
+
+
+class TestPublicarMR:
+    @pytest.mark.asyncio
+    async def test_publicar_mr_sucesso_retorna_para_master(self, ambiente, monkeypatch):
+        from unittest.mock import MagicMock
+
+        servico = MagicMock()
+        servico.branch = "master"
+        servico.readme_pendente.return_value = True
+        servico.commit.return_value = "abc12345"
+        servico.criar_merge_request.return_value = {"web_url": "https://gitlab.com/mr/1"}
+        monkeypatch.setattr(publicacao.GitService, "from_config", classmethod(lambda cls: servico))
+
+        update = callback_update(publicacao.CB_PUB_MR)
+        estado = await publicacao.publicar_confirmacao(update, FakeContext())
+
+        assert estado == ConversationHandler.END
+        servico.criar_branch.assert_called_once()
+        servico.push.assert_called_once()
+        servico.criar_merge_request.assert_called_once()
+        servico._git.assert_called_with(["checkout", "master"])
+        assert any("https://gitlab.com/mr/1" in t for t, _ in update.callback_query.message.sent)
+
+    @pytest.mark.asyncio
+    async def test_publicar_mr_erro_retorna_para_master(self, ambiente, monkeypatch):
+        from unittest.mock import MagicMock
+
+        servico = MagicMock()
+        servico.branch = "master"
+        servico.readme_pendente.return_value = False
+        servico.criar_merge_request.side_effect = publicacao.GitError("erro ***")
+        monkeypatch.setattr(publicacao.GitService, "from_config", classmethod(lambda cls: servico))
+
+        update = callback_update(publicacao.CB_PUB_MR)
+        estado = await publicacao.publicar_confirmacao(update, FakeContext())
+
+        assert estado == ConversationHandler.END
+        servico._git.assert_called_with(["checkout", "master"])
+        assert any("Falha ao publicar" in t for t, _ in update.callback_query.message.sent)
